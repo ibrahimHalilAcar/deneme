@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toplantı Sistemi</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { 
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+        background: #f5f5f5;
+        min-height: 100vh;
+    }
+    
+    .container {
+        max-width: 450px;
+        margin: 80px auto;
+        padding: 40px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    
+    h2 { 
+        color: #333; 
+        margin-bottom: 30px; 
+        text-align: center;
+        font-size: 24px;
+        font-weight: 600;
+    }
+    
+    /* Tab Navigation */
+    .tab-container {
+        display: flex;
+        margin-bottom: 30px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        padding: 4px;
+    }
+    
+    .tab-btn {
+        flex: 1;
+        padding: 12px;
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        color: #666;
+        transition: all 0.3s ease;
+    }
+    
+    .tab-btn.active {
+        background: white;
+        color: #4a90e2;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    /* Slider Container */
+    .slider-container {
+        position: relative;
+        width: 200%;
+        display: flex;
+        transition: transform 0.4s ease;
+    }
+    
+    .slider-container.show-join {
+        transform: translateX(-50%);
+    }
+    
+    .slide {
+        width: 50%;
+        padding: 0 10px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 500;
+        font-size: 14px;
+    }
+    
+    input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 15px;
+        transition: border-color 0.3s;
+    }
+    
+    input:focus {
+        outline: none;
+        border-color: #4a90e2;
+    }
+    
+    button {
+        width: 100%;
+        padding: 13px;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    button:hover {
+        background: #357abd;
+    }
+    
+    button:active {
+        transform: scale(0.98);
+    }
+    
+    /* Jitsi Container */
+    #meetContainer {
+        display: none;
+        width: 100%;
+        height: 100vh;
+    }
+    
+    #meet {
+        width: 100%;
+        height: 100%;
+    }
+</style>
+</head>
+<body>
+
+<!-- Toplantı Oluşturma Formu -->
+<div id="createForm" class="container">
+    <h2>Toplantı Oluştur</h2>
+    <div class="form-group">
+        <label for="userName">Adınız</label>
+        <input type="text" id="userName" placeholder="Adınızı girin">
+    </div>
+    <div class="form-group">
+        <label for="meetingTitle">Toplantı Başlığı</label>
+        <input type="text" id="meetingTitle" placeholder="Toplantı başlığını girin">
+    </div>
+    <button onclick="createMeeting()">Toplantıyı Başlat</button>
+    <div id="inviteBox" style="display:none; margin-top:20px; padding:15px; background:#f9f9f9; border-radius:6px;">
+        <p style="font-size:13px; color:#666; margin-bottom:8px;">Davet Linki:</p>
+        <input type="text" id="inviteLinkInput" readonly style="width:100%; padding:10px; font-size:12px; border:1px solid #ddd; border-radius:4px; background:white;">
+        <button onclick="copyInviteLink()" style="margin-top:10px; background:#4a90e2;">Linki Kopyala</button>
+    </div>
+</div>
+
+<!-- Jitsi Meet Container -->
+<div id="meetContainer">
+    <div id="meet"></div>
+</div>
+
+<script src="https://meet.jit.si/external_api.js"></script>
+<script>
+let api = null;
+let isOwner = false;
+let roomName = '';
+let meetingTitle = '';
+let meetingDatabase = {}; // Toplantı adı -> Oda ID eşleşmesi
+
+// URL parametrelerini kontrol et
+const urlParams = new URLSearchParams(window.location.search);
+const joinRoom = urlParams.get('room');
+const joinTitle = urlParams.get('title');
+
+// LocalStorage'dan mevcut toplantıları yükle
+if (localStorage.getItem('meetingDatabase')) {
+    meetingDatabase = JSON.parse(localStorage.getItem('meetingDatabase'));
+}
+
+// Eğer link ile gelindiyse direkt toplantıya katıl
+if (joinRoom && joinTitle) {
+    isOwner = false;
+    document.getElementById('createForm').innerHTML = `
+        <h2>Toplantıya Katıl</h2>
+        <p style="text-align:center; color:#666; margin-bottom:20px; font-size:14px;">
+            ${decodeURIComponent(joinTitle)}
+        </p>
+        <div class="form-group">
+            <label for="userName">Adınız</label>
+            <input type="text" id="userName" placeholder="Adınızı girin">
+        </div>
+        <button onclick="joinMeeting()">Katıl</button>
+    `;
+}
+
+function switchTab(tab) {
+    const slider = document.getElementById('sliderContainer');
+    const tabs = document.querySelectorAll('.tab-btn');
+    
+    if (tab === 'create') {
+        slider.classList.remove('show-join');
+        tabs[0].classList.add('active');
+        tabs[1].classList.remove('active');
+    } else {
+        slider.classList.add('show-join');
+        tabs[1].classList.add('active');
+        tabs[0].classList.remove('active');
+    }
+}
+
+function createMeeting() {
+    const userName = document.getElementById('userName').value.trim();
+    const title = document.getElementById('meetingTitle').value.trim();
+    
+    if (!userName) {
+        alert('Lütfen adınızı girin!');
+        return;
+    }
+    
+    if (!title) {
+        alert('Lütfen toplantı başlığını girin!');
+        return;
+    }
+    
+    // Toplantı adı zaten varsa uyar
+    if (meetingDatabase[title.toLowerCase()]) {
+        alert('Bu isimde bir toplantı zaten mevcut! Lütfen farklı bir isim seçin.');
+        return;
+    }
+    
+    isOwner = true;
+    meetingTitle = title;
+    roomName = 'Meeting_' + Math.random().toString(36).substring(2, 12);
+    
+    // Toplantıyı veritabanına kaydet
+    meetingDatabase[title.toLowerCase()] = {
+        roomName: roomName,
+        title: title,
+        createdAt: new Date().toISOString()
+    };
+    localStorage.setItem('meetingDatabase', JSON.stringify(meetingDatabase));
+    
+    // Katılımcı linki
+    const participantLink = `${window.location.origin}${window.location.pathname}?room=${roomName}&title=${encodeURIComponent(title)}`;
+    
+    // Linki göster
+    document.getElementById('inviteBox').style.display = 'block';
+    document.getElementById('participantLink').value = participantLink;
+    
+    // Toplantıyı başlat butonunu değiştir
+    const startBtn = document.querySelector('.slide:first-child button');
+    startBtn.textContent = 'Toplantıya Katıl';
+    startBtn.onclick = () => {
+        document.getElementById('createForm').style.display = 'none';
+        startJitsiMeeting(userName, roomName);
+    };
+}
+
+function joinByTitle() {
+    const userName = document.getElementById('joinUserName').value.trim();
+    const title = document.getElementById('joinMeetingTitle').value.trim();
+    
+    if (!userName) {
+        alert('Lütfen adınızı girin!');
+        return;
+    }
+    
+    if (!title) {
+        alert('Lütfen toplantı adını girin!');
+        return;
+    }
+    
+    // Toplantıyı veritabanından ara
+    const meeting = meetingDatabase[title.toLowerCase()];
+    
+    if (!meeting) {
+        alert('Bu isimde bir toplantı bulunamadı! Toplantı adını kontrol edin.');
+        return;
+    }
+    
+    isOwner = false;
+    roomName = meeting.roomName;
+    meetingTitle = meeting.title;
+    
+    // Toplantıya katıl
+    document.getElementById('createForm').style.display = 'none';
+    startJitsiMeeting(userName, roomName);
+}
+
+function joinMeeting() {
+    const userName = document.getElementById('userName').value.trim();
+    
+    if (!userName) {
+        alert('Lütfen adınızı girin!');
+        return;
+    }
+    
+    isOwner = false;
+    roomName = joinRoom;
+    meetingTitle = decodeURIComponent(joinTitle);
+    
+    document.getElementById('createForm').style.display = 'none';
+    startJitsiMeeting(userName, roomName);
+}
+
+function startJitsiMeeting(userName, room) {
+    document.getElementById('meetContainer').style.display = 'block';
+    
+    api = new JitsiMeetExternalAPI('meet.jit.si', {
+        roomName: room,
+        parentNode: document.getElementById('meet'),
+        width: '100%',
+        height: '100%',
+        userInfo: {
+            displayName: userName
+        },
+        configOverrides: {
+            startWithAudioMuted: false,
+            startWithVideoMuted: false,
+            prejoinConfig: {
+                enabled: false
+            }
+        }
+    });
+}
+
+function copyInviteLink() {
+    const linkInput = document.getElementById('inviteLinkInput');
+    linkInput.select();
+    linkInput.setSelectionRange(0, 99999);
+    
+    navigator.clipboard.writeText(linkInput.value).then(() => {
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Kopyalandı';
+        
+        setTimeout(() => {
+            btn.textContent = originalText;
+        }, 2000);
+    });
+}
+
+function copyLink(inputId) {
+    const linkInput = document.getElementById(inputId);
+    linkInput.select();
+    linkInput.setSelectionRange(0, 99999);
+    
+    navigator.clipboard.writeText(linkInput.value).then(() => {
+        const btn = event.target;
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Kopyalandı';
+        
+        setTimeout(() => {
+            btn.textContent = originalText;
+        }, 2000);
+    });
+}
+</script>
+
+</body>
+</html>
