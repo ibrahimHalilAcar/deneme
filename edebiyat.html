@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şiir Akımları Demosu</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #166088;
+            --accent-color: #ff7e5f;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            padding-bottom: 40px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 0 15px;
+        }
+        
+        .poetry-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .poetry-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        
+        .card-title {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        
+        .card-period {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        
+        .card-content {
+            padding: 1.5rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-footer {
+            margin-top: auto;
+            color: var(--accent-color);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .modal-poem {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--accent-color);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            font-style: italic;
+        }
+        
+        .poet-name {
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .feature-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .feature-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-list i {
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+        
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: #777;
+            font-size: 0.9rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .card-container {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Başlık -->
+    <div class="header">
+        <div class="container">
+            <h1>Türk Şiir Akımları</h1>
+            <p>1923-1960 yılları arasında Türk edebiyatında iz bırakmış şiir anlayışları</p>
+        </div>
+    </div>
+    
+    <!-- Ana İçerik -->
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="card-container">
+                    <!-- Kart 1: Toplumcu Şiir -->
+                    <div class="poetry-card" data-bs-toggle="modal" data-bs-target="#modal1">
+                        <div class="card-content">
+                            <div class="card-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                            <h3 class="card-title">Toplumcu Eğilimleri Yansıtan Şiir</h3>
+                            <div class="card-period">1923-1960 Dönemi</div>
+                            <p>Toplumsal sorunları, işçi sınıfının mücadelesini ve sosyal adaleti konu alan şiir anlayışı.</p>
+                            <div class="card-footer">
+                                <span>Detayları gör</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Kart 2: Milli Edebiyat -->
+                    <div class="poetry-card" data-bs-toggle="modal" data-bs-target="#modal2">
+                        <div class="card-content">
+                            <div class="card-icon">
+                                <i class="bi bi-flag-fill"></i>
+                            </div>
+                            <h3 class="card-title">Milli Edebiyat Anlayışını Yansıtan Şiir</h3>
+                            <div class="card-period">1911-1923 Dönemi</div>
+                            <p>Ulusal değerlere, yerli hayata ve halk kültürüne yönelen edebiyat anlayışı.</p>
+                            <div class="card-footer">
+                                <span>Detayları gör</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Kart 3: Garip Akımı -->
+                    <div class="poetry-card" data-bs-toggle="modal" data-bs-target="#modal3">
+                        <div class="card-content">
+                            <div class="card-icon">
+                                <i class="bi bi-stars"></i>
+                            </div>
+                            <h3 class="card-title">Garip Akımı (I. Yeni)</h3>
+                            <div class="card-period">1940-1950 Dönemi</div>
+                            <p>Şiirde ölçü, uyak ve mecazlı söyleyişi reddeden, sade ve günlük dili savunan akım.</p>
+                            <div class="card-footer">
+                                <span>Detayları gör</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Kart 4: Bütün Dönemler -->
+                    <div class="poetry-card" data-bs-toggle="modal" data-bs-target="#modal4">
+                        <div class="card-content">
+                            <div class="card-icon">
+                                <i class="bi bi-journal-bookmark-fill"></i>
+                            </div>
+                            <h3 class="card-title">Karşılaştırmalı Analiz</h3>
+                            <div class="card-period">1923-1960 Dönemleri</div>
+                            <p>Üç şiir akımının karşılaştırmalı özellikleri, benzerlikleri ve farklılıkları.</p>
+                            <div class="card-footer">
+                                <span>Detayları gör</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 1: Toplumcu Şiir -->
+    <div class="modal fade" id="modal1" tabindex="-1" aria-labelledby="modal1Label" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal1Label">Toplumcu Eğilimleri Yansıtan Şiir</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5>1923-1960 Dönemi Toplumcu Şiir</h5>
+                    <p>Toplumcu şiir, özellikle 1923-1960 yılları arasında Türk edebiyatında önemli bir yer tutar. Bu akım, şiiri toplumsal bir işlevle donatmayı amaçlar ve toplumdaki eşitsizlikleri, sınıf mücadelesini, emekçilerin sorunlarını konu edinir.</p>
+                    
+                    <div class="modal-poem">
+                        "Ben yanmasam<br>
+                        Sen yanmasan<br>
+                        Biz yanmasak<br>
+                        Nasıl çıkar karanlıklar aydınlığa"<br>
+                        <span class="poet-name">- Nazım Hikmet Ran</span>
+                    </div>
+                    
+                    <h6>Özellikleri:</h6>
+                    <ul class="feature-list">
+                        <li><i class="bi bi-check-circle"></i> Marksist ideolojiden etkilenmiştir</li>
+                        <li><i class="bi bi-check-circle"></i> Toplumsal sorunları ve sınıf mücadelesini ele alır</li>
+                        <li><i class="bi bi-check-circle"></i> Emek, üretim, adalet gibi temalar ön plandadır</li>
+                        <li><i class="bi bi-check-circle"></i> Şiirde didaktik (öğretici) bir üslup hakimdir</li>
+                        <li><i class="bi bi-check-circle"></i> Biçimden çok içeriğe önem verilir</li>
+                    </ul>
+                    
+                    <h6>Önemli Temsilcileri:</h6>
+                    <p>Nazım Hikmet, Rıfat Ilgaz, Ahmed Arif, Hasan Hüseyin Korkmazgil, Enver Gökçe</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 2: Milli Edebiyat -->
+    <div class="modal fade" id="modal2" tabindex="-1" aria-labelledby="modal2Label" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal2Label">Milli Edebiyat Anlayışını Yansıtan Şiir</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5>Milli Edebiyat Zevk ve Anlayışını Sürdüren Şiir</h5>
+                    <p>Cumhuriyet'in ilk yıllarında, Milli Edebiyat akımının etkisi devam etmiştir. Bu şiir anlayışı, ulusal değerlere bağlı, yalın bir dille yazılan, hece ölçüsünü ve halk şiiri geleneğini temel alan bir özellik gösterir.</p>
+                    
+                    <div class="modal-poem">
+                        "Ben bir Türk'üm dinim, cinsim uludur<br>
+                        Sinem, özüm ateş ile doludur<br>
+                        İnsan olan vatanının kuludur<br>
+                        Türk evladı evde durmaz giderim"<br>
+                        <span class="poet-name">- Mehmet Emin Yurdakul</span>
+                    </div>
+                    
+                    <h6>Özellikleri:</h6>
+                    <ul class="feature-list">
+                        <li><i class="bi bi-check-circle"></i> Hece ölçüsü ve duru bir Türkçe kullanılır</li>
+                        <li><i class="bi bi-check-circle"></i> Halk şiiri geleneğinden yararlanılır</li>
+                        <li><i class="bi bi-check-circle"></i> Anadolu insanı ve milli değerler ön plandadır</li>
+                        <li><i class="bi bi-check-circle"></i> Yurt sevgisi, kahramanlık, doğa temaları işlenir</li>
+                        <li><i class="bi bi-check-circle"></i> Sade ve anlaşılır bir dil kullanılır</li>
+                    </ul>
+                    
+                    <h6>Önemli Temsilcileri:</h6>
+                    <p>Kemalettin Kamu, Ömer Bedrettin Uşaklı, Orhan Şaik Gökyay, Zeki Ömer Defne, Behçet Kemal Çağlar</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 3: Garip Akımı -->
+    <div class="modal fade" id="modal3" tabindex="-1" aria-labelledby="modal3Label" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal3Label">Garip Akımı (I. Yeni)</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5>Garip Akımı - Şiirde Yenilik</h5>
+                    <p>1940'lı yıllarda Orhan Veli Kanık, Melih Cevdet Anday ve Oktay Rifat tarafından başlatılan Garip Akımı (I. Yeni), Türk şiirinde büyük bir değişimin habercisi olmuştur. Bu akım, şiirin geleneksel kalıplarını yıkarak, sıradan insanın günlük yaşamını konu edinmiştir.</p>
+                    
+                    <div class="modal-poem">
+                        "İstanbul'u dinliyorum, gözlerim kapalı<br>
+                        Önce hafiften bir rüzgar esiyor<br>
+                        Yavaş yavaş sallanıyor<br>
+                        Yapraklar ağaçlarda"<br>
+                        <span class="poet-name">- Orhan Veli Kanık</span>
+                    </div>
+                    
+                    <h6>Özellikleri:</h6>
+                    <ul class="feature-list">
+                        <li><i class="bi bi-check-circle"></i> Ölçü, uyak ve mecazlı söyleyiş reddedilir</li>
+                        <li><i class="bi bi-check-circle"></i> Sade, günlük konuşma dili kullanılır</li>
+                        <li><i class="bi bi-check-circle"></i> Sıradan insanın yaşamı konu edinilir</li>
+                        <li><i class="bi bi-check-circle"></i> Şiirde mizah ve ironiye yer verilir</li>
+                        <li><i class="bi bi-check-circle"></i> "Şiir her yerde ve her şeydedir" anlayışı hakimdir</li>
+                    </ul>
+                    
+                    <h6>Önemli Temsilcileri:</h6>
+                    <p>Orhan Veli Kanık, Melih Cevdet Anday, Oktay Rifat</p>
+                    
+                    <h6>Garip Manifestosu:</h6>
+                    <p>1941 yılında Orhan Veli, Melih Cevdet ve Oktay Rifat'ın birlikte yayımladıkları "Garip" adlı kitabın önsözünde, şiir anlayışlarını manifestoları olarak ortaya koymuşlardır.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal 4: Karşılaştırmalı Analiz -->
+    <div class="modal fade" id="modal4" tabindex="-1" aria-labelledby="modal4Label" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal4Label">Karşılaştırmalı Analiz: 1923-1960 Şiir Akımları</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5>Üç Akımın Karşılaştırılması</h5>
+                    <p>1923-1960 yılları arasında Türk şiiri, farklı anlayışların bir arada var olduğu bir dönem yaşamıştır. Bu dönemde toplumcu, millî ve Garip akımları, birbirlerinden farklı poetikalar geliştirmişlerdir.</p>
+                    
+                    <div class="table-responsive mt-4">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Özellik</th>
+                                    <th>Toplumcu Şiir</th>
+                                    <th>Milli Edebiyat Şiiri</th>
+                                    <th>Garip Akımı</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Dönem</strong></td>
+                                    <td>1923-1960</td>
+                                    <td>1911-1923 (etkileri sonrasında da devam etmiştir)</td>
+                                    <td>1940-1950</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Temel Felsefe</strong></td>
+                                    <td>Sosyalizm, toplumsal adalet</td>
+                                    <td>Milliyetçilik, Türkçülük</td>
+                                    <td>Bireycilik, gündelik hayat</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Dil Anlayışı</strong></td>
+                                    <td>Sade, didaktik, propaganda diline yakın</td>
+                                    <td>Sade, öz Türkçe, halk diline yakın</td>
+                                    <td>Günlük konuşma dili, argo ve mizah içerebilir</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Biçim Özellikleri</strong></td>
+                                    <td>Serbest ölçü ağırlıklı, içerik ön planda</td>
+                                    <td>Hece ölçüsü, dörtlük nazım birimi</td>
+                                    <td>Serbest tarz, ölçü ve uyak reddedilir</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Temalar</strong></td>
+                                    <td>Sınıf mücadelesi, emek, adalet, devrim</td>
+                                    <td>Yurt sevgisi, kahramanlık, doğa, milli değerler</td>
+                                    <td>Sıradan insan, gündelik hayat, ironi, mizah</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Öncü İsimler</strong></td>
+                                    <td>Nazım Hikmet, Rıfat Ilgaz</td>
+                                    <td>Mehmet Emin Yurdakul, Kemalettin Kamu</td>
+                                    <td>Orhan Veli, Melih Cevdet, Oktay Rifat</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h6 class="mt-4">Genel Değerlendirme:</h6>
+                    <p>Bu üç akım, 20. yüzyıl Türk şiirinin şekillenmesinde önemli rol oynamıştır. Toplumcu şiir, şiiri toplumsal dönüşümün bir aracı olarak görmüş; Milli Edebiyat şiiri, ulusal kimlik inşasında araçsallaştırmış; Garip akımı ise şiiri gündelik hayatın içine çekerek demokratikleştirmiştir.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="container">
+        <p>Türk Şiir Akımları Demosu &copy; 2023 | HTML, CSS, JavaScript ve Bootstrap ile oluşturulmuştur.</p>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Kartlara tıklama efekti için ek JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.poetry-card');
+            
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Kart tıklanınca hafif bir feedback efekti
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+            
+            // Modal açıldığında body'ye padding ekle (scrollbar kaymasını önlemek için)
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.addEventListener('show.bs.modal', function () {
+                    document.body.style.paddingRight = '0';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
